@@ -1,0 +1,11 @@
+{
+  "name": "積み",
+  "short_name": "積み",
+  "description": "本・映画・プラモの積みリスト",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ececed",
+  "theme_color": "#8E6E53",
+  "orientation": "portrait"
+}
