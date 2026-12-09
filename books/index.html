@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="積み">
+<meta name="theme-color" content="#8E6E53">
+<link rel="manifest" href="manifest.json">
+<title>積み</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+body { font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif; background:#e9e9eb; color:#1d1d1f; min-height:100vh; padding-bottom:90px; }
+.head { padding:14px 18px 6px; padding-top:max(14px,env(safe-area-inset-top)); display:flex; align-items:flex-end; justify-content:space-between; }
+.title { font-size:30px; font-weight:800; color:#5b5b60; letter-spacing:-0.5px; }
+.hbtn { font-size:13px; background:#fff; border:1px solid #e0e0e2; border-radius:9px; padding:7px 11px; cursor:pointer; min-height:36px; }
+.hbtns { display:flex; gap:5px; align-items:flex-end; }
+.modes { display:flex; gap:6px; padding:6px 12px 2px; }
+.mode { flex:1; text-align:center; font-size:14px; font-weight:700; padding:10px 4px; border-radius:11px; background:#fff; color:#8a8a8e; cursor:pointer; border:1px solid #e0e0e2; }
+.mode.on { background:#3a3a3e; color:#fff; border-color:#3a3a3e; }
+.tabs { display:flex; gap:6px; padding:8px 12px 6px; }
+.tab { flex:1; text-align:center; font-size:13px; font-weight:600; padding:9px 4px; border-radius:10px; background:#fff; color:#8a8a8e; cursor:pointer; border:1px solid #e0e0e2; }
+.tab.on { background:var(--accent,#8E6E53); color:#fff; border-color:var(--accent,#8E6E53); }
+.filt { display:flex; gap:5px; padding:0 12px 6px; align-items:center; }
+.chip { font-size:12px; font-weight:600; padding:6px 9px; border-radius:8px; background:#fff; color:#8a8a8e; border:1px solid #e0e0e2; cursor:pointer; white-space:nowrap; }
+.chip.on { background:#5b5b60; color:#fff; border-color:#5b5b60; }
+.chip.bulk { background:#FF9500; color:#fff; border-color:#FF9500; }
+.hd { width:28px; height:28px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-size:20px; color:#9a9aa0; touch-action:none; cursor:grab; }
+.row.drag { opacity:.9; box-shadow:0 8px 18px rgba(0,0,0,.18); transform:scale(1.02); position:relative; z-index:5; }
+.sub { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.rob { font-size:12px; font-weight:600; padding:5px 10px; border-radius:8px; background:#fff; color:#6e6e73; border:1px solid #e0e0e2; cursor:pointer; white-space:nowrap; }
+.rob.on { background:var(--accent,#8E6E53); color:#fff; border-color:var(--accent,#8E6E53); }
+.srch { flex:1; min-width:0; border:1px solid #e0e0e2; background:#fff; border-radius:8px; padding:6px 9px; font-size:13px; outline:none; -webkit-user-select:text; user-select:text; }
+.sub { font-size:12px; color:#9a9aa0; padding:2px 18px 8px; }
+.list { padding:0 12px; }
+.row { display:flex; align-items:center; gap:10px; background:#fff; border-radius:12px; padding:13px 14px; margin-bottom:8px; box-shadow:0 1px 1px rgba(0,0,0,0.04); }
+body.listview .list { padding:0 6px; }
+body.listview .row { border-radius:0; margin-bottom:0; padding:8px 10px; gap:7px; border-bottom:1px solid #e8e8ea; box-shadow:none; }
+body.listview .row:first-child, body.listview .yr+.row { border-radius:10px 10px 0 0; }
+body.listview .row:last-child { border-radius:0 0 10px 10px; border-bottom:none; }
+body.listview .row:only-child, body.listview .yr+.row:last-child { border-radius:10px; }
+body.listview .txt { font-size:13px; line-height:1.25; }
+body.listview .meta { font-size:10px; margin-top:1px; }
+body.listview .ck { width:20px; height:20px; font-size:11px; }
+body.listview .fv { width:22px; font-size:16px; }
+body.listview .rt { width:22px; height:22px; font-size:11px; border-radius:5px; }
+body.listview .kd { min-width:22px; font-size:13px; }
+body.listview .hd { width:24px; height:24px; font-size:17px; }
+body.listview .yr { padding:8px 6px 3px; font-size:11px; }
+.ck { width:24px; height:24px; border-radius:50%; border:2px solid #c7c7cc; flex:0 0 auto; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; }
+.ck.go { background:var(--accent,#8E6E53); border-color:var(--accent,#8E6E53); }
+.txt { flex:1; font-size:14px; line-height:1.35; word-break:break-word; cursor:text; }
+.meta { font-size:11px; color:#a0a0a6; margin-top:3px; }
+.rt { flex:0 0 auto; width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:#fff; cursor:pointer; }
+.kd { flex:0 0 auto; min-width:26px; text-align:center; font-size:15px; font-weight:700; cursor:pointer; opacity:.85; color:#7a7a80; }
+.fv { flex:0 0 auto; width:28px; text-align:center; font-size:19px; color:#d6d6da; cursor:pointer; }
+.fv.on { color:#FFC400; }
+.rt.S{background:#FFB300} .rt.A{background:#4CAF50} .rt.B{background:#64B5F6} .rt.C{background:#BDBDBD} .rt.none{background:#e4e4e8;color:#b0b0b5}
+.yr { font-size:12px; color:#9a9aa0; padding:12px 8px 6px; font-weight:600; }
+.empty { text-align:center; color:#b0b0b5; font-size:14px; padding:40px 16px; line-height:1.7; }
+.addbar { position:fixed; left:0; right:0; bottom:0; background:#f2f2f4; border-top:1px solid #dcdce0; padding:10px 14px; padding-bottom:max(10px,env(safe-area-inset-bottom)); display:flex; align-items:center; gap:10px; }
+.addbar .plus { color:var(--accent,#8E6E53); font-size:24px; font-weight:600; }
+#addInput { flex:1; border:none; background:transparent; font-size:16px; outline:none; -webkit-user-select:text; user-select:text; }
+.toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:#333; color:#fff; font-size:13px; padding:8px 14px; border-radius:18px; opacity:0; transition:opacity .2s; pointer-events:none; }
+.toast.show { opacity:0.95; }
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="title" id="hTitle">積み</div>
+  <div class="hbtns">
+    <button class="hbtn" id="viewToggle" onclick="toggleView()">☰</button>
+    <button class="hbtn" id="syncStatus">⚙️</button>
+  </div>
+</div>
+<div class="modes" id="modes"></div>
+<div class="tabs" id="tabs"></div>
+<div class="filt" id="filt"></div>
+<div class="sub" id="sub"></div>
+<div class="list" id="list"></div>
+
+<form class="addbar" autocomplete="off" onsubmit="return false">
+  <span class="plus">＋</span>
+  <input id="addInput" type="text" name="newitem" placeholder="追加" enterkeyhint="done"
+    autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" inputmode="text">
+</form>
+<div class="toast" id="toast"></div>
+
+<script src="sync.js"></script>
+<script>
+'use strict';
+
+// ===== モード定義 =====================================================
+// 本/映画/プラモ で「3状態 × 種別フィルタ」の構造は同じなので、1つの画面で切り替える。
+// 🚨 データファイルはモードごとに分ける。1本に統合すると、片方の事故で全部を失う。
+//    books.json は 1,276件の実データが入っているので構造を変えない。
+const MODES = {
+  books: {
+    icon:'📚', name:'本', accent:'#8E6E53', title:'Books',
+    app:'books', file:'data/pwa/books.json', arrayKey:'books', storeKey:'books_data_v1',
+    unit:'冊', addPh:'読みたい本を追加',
+    tabs:[{k:'unread',label:'📚 未読'},{k:'reading',label:'📖 読書中'},{k:'read',label:'✅ 読了'}],
+    verbs:{reading:'📖 読書中へ', read:'✅ 読了にしました', back:'未読に戻しますか?'},
+    kindField:'kind', kinds:['book','foreign','manga'],
+    icons:{book:'📕', foreign:'🌏', manga:'📗'},
+    kindNames:{book:'和書', foreign:'洋書', manga:'漫画'},
+    rate:true, bulk:true, sortByBought:true,
+  },
+  movies: {
+    icon:'🎬', name:'映画', accent:'#5A4FCF', title:'Movies',
+    app:'movies', file:'data/pwa/movies.json', arrayKey:'movies', storeKey:'movies_data_v1',
+    unit:'本', addPh:'見たい映画を追加',
+    tabs:[{k:'unread',label:'🎬 未視聴'},{k:'reading',label:'▶️ 視聴中'},{k:'read',label:'✅ 視聴済'}],
+    verbs:{reading:'▶️ 視聴中へ', read:'✅ 視聴済にしました', back:'未視聴に戻しますか?'},
+    kindField:'avail', kinds:['free','paid'],
+    icons:{free:'🆓', paid:'💰'},
+    kindNames:{free:'見放題', paid:'有料'},
+    rate:true, bulk:true, sortByBought:false,
+    // 見放題/有料の表示と絞り込みは出さない (本人指示 2026-12-03)。データ (avail) は残す
+    hideKind:true,
+  },
+  plamo: {
+    icon:'🧩', name:'プラモ', accent:'#D2691E', title:'Plamo',
+    app:'plamo', file:'data/pwa/plamo.json', arrayKey:'plamo', storeKey:'plamo_data_v1',
+    unit:'個', addPh:'プラモを追加 (店で買ったものもここから)',
+    tabs:[{k:'unread',label:'📦 積み'},{k:'reading',label:'🔧 製作中'},{k:'read',label:'✅ 完成'}],
+    verbs:{reading:'🔧 製作中へ', read:'✅ 完成にしました', back:'積みに戻しますか?'},
+    kindField:'grade', kinds:['hg','mg','rg','pg','sd','other'],
+    icons:{hg:'HG', mg:'MG', rg:'RG', pg:'PG', sd:'SD', other:'他'},
+    kindNames:{hg:'HG', mg:'MG', rg:'RG', pg:'PG', sd:'SD', other:'その他'},
+    rate:true, bulk:false, sortByBought:true,
+    // 2行目の「買った日・お店 (出典メモ)」は表示しない (本人指示 2026-12-03)。
+    // データは残す: bought は並び順に使い、note は出典の記録 (data/lifestyle/plamo_sources.md)
+    hideBought:true, hideNote:true,
+  },
+};
+const RATINGS = ['S','A','B','C'];
+const MAX_ROWS = 9999;
+
+let listView = localStorage.getItem('lib_listview') === '1';
+if(listView) document.body.classList.add('listview');
+function toggleView(){ listView=!listView; document.body.classList.toggle('listview',listView); localStorage.setItem('lib_listview',listView?'1':'0'); document.getElementById('viewToggle').textContent=listView?'☷':'☰'; }
+document.getElementById('viewToggle').textContent=listView?'☷':'☰';
+
+let mode = localStorage.getItem('lib_mode') || 'books';
+if(!MODES[mode]) mode = 'books';
+function M(){ return MODES[mode]; }
+
+// ===== データ (モードごとに独立) =======================================
+const store = {};   // mode -> {version, <arrayKey>: [...]}
+const syncs = {};   // mode -> GitHubSync
+function items(m){ return store[m][MODES[m].arrayKey] || []; }
+function setItems(m, arr){ store[m][MODES[m].arrayKey] = arr; }
+function cur(){ return items(mode); }
+
+function loadLocal(m){
+  const C = MODES[m];
+  try{
+    const j = JSON.parse(localStorage.getItem(C.storeKey));
+    if(j && Array.isArray(j[C.arrayKey])) return j;
+  }catch(e){}
+  return { version:1, [C.arrayKey]: [] };
+}
+function saveLocal(m){ localStorage.setItem(MODES[m].storeKey, JSON.stringify(store[m])); }
+
+Object.keys(MODES).forEach(m => { store[m] = loadLocal(m); });
+
+function toast(s){ const t=document.getElementById('toast'); t.textContent=s; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1200); }
+function today(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function uid(m){ return m[0]+Math.random().toString(36).slice(2,9)+items(m).length; }
+
+// ===== 同期 (モードごとに1インスタンス) ================================
+Object.keys(MODES).forEach(m => {
+  const C = MODES[m];
+  const s = new GitHubSync({
+    appName:C.app, repoOwner:'ttyf27', repoName:'mylife',
+    filePath:C.file, branch:'claude/garmin-data-analysis-V2xrD',
+    getData: () => store[m],
+  });
+  // 🚨 空データで repo を潰さないための保険 (sync.js 側の最後の砦が使う)
+  s.isEmpty = () => items(m).length === 0;
+  // 🚨 PAT を入れた直後は push ではなく、3モードすべてを repo から読み戻す
+  //    (2026-12-02 に books で実データ 1,276件が空上書きされた事故の再発防止)
+  s.onPatSaved = () => fetchAll();
+  syncs[m] = s;
+});
+syncs[mode].attachStatusElement(document.getElementById('syncStatus'));
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+
+// 🚨 入力アプリ必須: 起動時に repo から読み戻す (server-wins)
+async function initialFetch(m){
+  const C = MODES[m], s = syncs[m];
+  const pat = s.getPat(); if(!pat) return;
+  try{
+    const url = `https://api.github.com/repos/${s.repoOwner}/${s.repoName}/contents/${s.filePath}`
+              + `?ref=${encodeURIComponent(s.branch)}&t=${Date.now()}`;
+    const res = await fetch(url,{cache:'no-store',headers:{'Authorization':`Bearer ${pat}`,'Accept':'application/vnd.github+json'}});
+    if(res.status === 404) return;            // まだ repo に無いモードは何もしない
+    if(!res.ok) return;
+    const j = await res.json();
+    const remote = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));
+    if(remote && Array.isArray(remote[C.arrayKey])){
+      store[m] = remote; saveLocal(m);
+      const mt = s.getMeta(); mt.sha=j.sha; mt.lastSync=Date.now(); mt.dirty=false;
+      s.setMeta(mt); s.updateStatus();
+      render();
+    }
+  }catch(e){ console.warn('initialFetch failed', m, e); }
+}
+async function fetchAll(){ for(const m of Object.keys(MODES)) await initialFetch(m); }
+
+function commit(){ saveLocal(mode); render(); syncs[mode].markDirtyAndPush(); }
+
+// ===== 操作 ============================================================
+let tabOf = {}, kindOfFilter = {}, q = '', bulk = false;
+let reorder = false;   // ↕ 並べ替えモード (積み/製作中タブのみ)
+Object.keys(MODES).forEach(m=>{
+  tabOf[m] = localStorage.getItem('lib_tab_'+m) || 'unread';
+  kindOfFilter[m] = localStorage.getItem('lib_kind_'+m) || '';
+});
+function tab(){ return tabOf[mode]; }
+// 🚨 種別を隠すモードでは絞り込みも必ず解除する (以前の選択が残ると、見えないまま件数が減る)
+function kindF(){ return M().hideKind ? '' : kindOfFilter[mode]; }
+
+function kindVal(b){
+  const C=M(); const v=b[C.kindField];
+  return C.kinds.includes(v) ? v : C.kinds[0];
+}
+
+function setMode(m){
+  if(!MODES[m]) return;
+  mode = m; localStorage.setItem('lib_mode', m); bulk=false; q=''; reorder=false;
+  syncs[mode].attachStatusElement(document.getElementById('syncStatus'));
+  render();
+}
+function setTab(k){ tabOf[mode]=k; localStorage.setItem('lib_tab_'+mode,k); reorder=false; render(); }
+function setKind(k){ kindOfFilter[mode]=k; localStorage.setItem('lib_kind_'+mode,k); render(); }
+function toggleBulk(){ bulk=!bulk; render(); toast(bulk?'⚡ 一気に完了モード ON':'通常モードに戻しました'); }
+
+function addItem(title){
+  title=(title||'').trim(); if(!title) return;
+  const C=M();
+  const o = { id:uid(mode), title, status:'unread', date_read:'', rating:'', note:'',
+              fav:false, created:Date.now() };
+  o[C.kindField] = kindF() || C.kinds[0];
+  cur().push(o);
+  if(tab()!=='unread') setTab('unread');
+  commit(); toast('追加しました');
+}
+function advance(id){
+  const C=M(); const b=cur().find(x=>x.id===id); if(!b) return;
+  if(b.status==='unread'){
+    if(bulk && C.bulk){ b.status='read'; b.date_read=''; commit(); toast('✅ 完了 (日付なし)'); return; }
+    b.status='reading'; commit(); toast(C.verbs.reading);
+  } else if(b.status==='reading'){
+    b.status='read'; b.date_read=today();
+    if(C.rate){
+      const v=prompt('評価は? (S / A / B / C。空欄可)\n\n'+b.title, '');
+      if(v!==null){ const r=v.trim().toUpperCase(); if(RATINGS.includes(r)) b.rating=r; }
+    }
+    commit(); toast(C.verbs.read);
+  } else {
+    if(confirm(C.verbs.back+'\n\n'+b.title)){ b.status='unread'; b.date_read=''; b.rating=''; commit(); }
+  }
+}
+function cycleRating(id){
+  const b=cur().find(x=>x.id===id); if(!b||b.status!=='read') return;
+  const i=RATINGS.indexOf(b.rating);
+  b.rating = (i<0) ? 'S' : (i===RATINGS.length-1 ? '' : RATINGS[i+1]);
+  commit();
+}
+function editItem(id){
+  const b=cur().find(x=>x.id===id); if(!b) return;
+  const v=prompt('タイトルを編集', b.title);
+  if(v!==null){ const nv=v.trim(); if(nv){ b.title=nv; commit(); } }
+}
+function deleteItem(id){
+  const b=cur().find(x=>x.id===id); if(!b) return;
+  if(confirm('削除しますか?\n\n'+b.title)){ setItems(mode, cur().filter(x=>x.id!==id)); commit(); toast('削除しました'); }
+}
+function toggleFav(id){ const b=cur().find(x=>x.id===id); if(!b) return; b.fav=!b.fav; commit(); }
+function cycleKind(id){
+  const C=M(); const b=cur().find(x=>x.id===id); if(!b) return;
+  const next = C.kinds[(C.kinds.indexOf(kindVal(b))+1) % C.kinds.length];
+  b[C.kindField] = next;
+  commit(); toast(C.icons[next]+' '+C.kindNames[next]+'へ');
+}
+
+// 購入日 "2026/11/9" → 20261109。🚨 文字列比較だと "2012/12/2" < "2012/9/30" になるので数値化する
+function boughtKey(b){
+  const m = String(b.bought||'').match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+  return m ? (+m[1])*10000 + (+m[2])*100 + (+m[3]) : -1;
+}
+
+// ===== 並び順 ===========================================================
+// ★付きが先頭。そのあと:
+//   手動で並べた (order あり) どうし → order 順
+//   片方だけ order なし            → order なし (= 並べた後に追加したもの) を上に出す
+//   どちらも order なし            → 購入日の新しい順 (本人指示 2026-11-29) → 追加の新しい順
+function hasOrder(b){ return typeof b.order === 'number'; }
+function cmp(a,b){
+  const C=M();
+  const f=(b.fav?1:0)-(a.fav?1:0); if(f) return f;
+  const oa=hasOrder(a), ob=hasOrder(b);
+  if(oa && ob) return a.order-b.order;
+  if(oa!==ob) return oa ? 1 : -1;
+  return (C.sortByBought ? (boughtKey(b)-boughtKey(a)) : 0) || (b.created-a.created);
+}
+function toggleReorder(){
+  reorder=!reorder; render();
+  toast(reorder ? '≡ をつかんで上下に動かせます' : '並べ替えを終了');
+}
+// 画面に出ている順を、そのタブ全体の並び (絞り込みで隠れているものも含む) に書き戻す。
+// 見えている項目が元々いた「席」に、新しい順番で座らせ直すので、隠れている項目の位置は動かない
+function commitOrder(){
+  const ids=[...document.querySelectorAll('#list .row')].map(r=>r.dataset.id);
+  const L=cur().filter(b=>b.status===tab()).sort(cmp);
+  const vis=new Set(ids);
+  const seats=[]; L.forEach((b,i)=>{ if(vis.has(b.id)) seats.push(i); });
+  const byId=Object.fromEntries(L.map(b=>[b.id,b]));
+  seats.forEach((p,k)=>{ L[p]=byId[ids[k]]; });
+  L.forEach((b,i)=>{ b.order=i; });
+  commit();
+}
+function resetOrder(){
+  if(!confirm('このタブの手動の並び順を消して、購入日順に戻しますか?')) return;
+  cur().filter(b=>b.status===tab()).forEach(b=>{ delete b.order; });
+  commit(); toast('購入日順に戻しました');
+}
+
+// ===== 描画 ============================================================
+function render(){
+  const C = M();
+  document.documentElement.style.setProperty('--accent', C.accent);
+  document.getElementById('hTitle').textContent = C.title;
+
+  document.getElementById('modes').innerHTML = Object.keys(MODES).map(m=>{
+    const n = items(m).filter(x=>x.status==='unread').length;
+    return `<div class="mode ${mode===m?'on':''}" onclick="setMode('${m}')">${MODES[m].icon} ${MODES[m].name} ${n}</div>`;
+  }).join('');
+
+  const n={unread:0,reading:0,read:0};
+  cur().forEach(b=> n[b.status]!==undefined && n[b.status]++);
+  document.getElementById('tabs').innerHTML = C.tabs.map(t =>
+    `<div class="tab ${tab()===t.k?'on':''}" onclick="setTab('${t.k}')">${t.label} ${n[t.k]}</div>`).join('');
+
+  const inTab = cur().filter(b=>b.status===tab());
+  const cnt = k => inTab.filter(b=>kindVal(b)===k).length;
+  let fh = '';
+  if(!C.hideKind){
+    fh += `<span class="chip ${kindF()===''?'on':''}" onclick="setKind('')">全 ${inTab.length}</span>`;
+    fh += C.kinds.map(k=>`<span class="chip ${kindF()===k?'on':''}" onclick="setKind('${k}')">${C.icons[k]} ${cnt(k)}</span>`).join('');
+  }
+  if(C.bulk && tab()==='unread') fh += `<span class="chip ${bulk?'bulk':''}" onclick="toggleBulk()">⚡</span>`;
+  fh += `<input class="srch" id="srch" type="search" placeholder="🔍 検索" autocomplete="off"
+    autocorrect="off" autocapitalize="none" spellcheck="false" value="${esc(q)}">`;
+  document.getElementById('filt').innerHTML = fh;
+  if(!(C.bulk && tab()==='unread')) bulk=false;
+
+  let rows = inTab;
+  if(kindF()) rows = rows.filter(b=>kindVal(b)===kindF());
+  const qq = q.trim().toLowerCase();
+  if(qq) rows = rows.filter(b=>((b.title||'')+' '+(b.author||'')+' '+(b.note||'')).toLowerCase().includes(qq));
+  const total = rows.length;
+
+  const el=document.getElementById('list'), sub=document.getElementById('sub');
+  let h='';
+  if(tab()==='read'){
+    rows.sort((a,b)=> (b.date_read||'').localeCompare(a.date_read||'') || (b.created-a.created));
+    const shown = rows.slice(0, MAX_ROWS);
+    const yrs={}; shown.forEach(b=>{ const y=(b.date_read||'----').slice(0,4); (yrs[y]=yrs[y]||[]).push(b); });
+    Object.keys(yrs).sort().reverse().forEach(y=>{
+      h += `<div class="yr">${y==='----'?'日付なし':y+'年'} ・ ${yrs[y].length}${C.unit}</div>` + yrs[y].map(rowHtml).join('');
+    });
+    reorder=false;   // 完了タブは年ごとの表示なので並べ替えしない
+    sub.textContent = `${C.tabs[2].label.replace(/^\S+\s/,'')} ${total}${C.unit}` + (qq?` (「${q.trim()}」で絞り込み)`:'');
+    if(!total) h = `<div class="empty">${qq?'該当なし':'まだありません'}</div>`;
+  } else {
+    // ★付きを先頭に。手動で並べたものはその順、それ以外は購入日の新しい順 (cmp を参照)
+    rows.sort(cmp);
+    const shown = rows.slice(0, MAX_ROWS);
+    const fav = shown.filter(b=>b.fav), rest = shown.filter(b=>!b.fav);
+    const nFav = rows.filter(b=>b.fav).length;
+    if(nFav){
+      h += `<div class="yr">★ ${nFav}${C.unit}</div>` + fav.map(rowHtml).join('');
+      if(rest.length) h += `<div class="yr">その他 ${total-nFav}${C.unit}</div>`;
+    }
+    h += rest.map(rowHtml).join('');
+    const lbl = C.tabs[tab()==='unread'?0:1].label.replace(/^\S+\s/,'');
+    const subTxt = `${lbl} ${total}${C.unit}` + (nFav?` ・ ★${nFav}`:'') + (qq?` (「${q.trim()}」で絞り込み)`:'');
+    const anyOrder = inTab.some(hasOrder);
+    sub.innerHTML = `<span>${esc(subTxt)}</span><span>`
+      + (reorder && anyOrder ? `<span class="rob" onclick="resetOrder()">↺ 購入日順に戻す</span> ` : '')
+      + (total>1 ? `<span class="rob ${reorder?'on':''}" onclick="toggleReorder()">${reorder?'✓ 完了':'↕ 並べ替え'}</span>` : '')
+      + `</span>`;
+    if(!total) h = qq ? '<div class="empty">該当なし</div>'
+      : `<div class="empty">まだありません。<br>下の入力欄から追加してください</div>`;
+  }
+  if(total > MAX_ROWS) h += `<div class="empty">… ほか ${total-MAX_ROWS}${C.unit}。🔍 検索で絞り込んでください</div>`;
+  el.innerHTML=h;
+
+  document.getElementById('addInput').placeholder = C.addPh;
+  bindRows();
+  const sr=document.getElementById('srch');
+  sr.addEventListener('input',()=>{ q=sr.value; const p=sr.selectionStart; render();
+    const s2=document.getElementById('srch'); s2.focus(); try{ s2.setSelectionRange(p,p); }catch(e){} });
+}
+
+function rowHtml(b){
+  const C=M();
+  const mark = b.status==='unread' ? '' : (b.status==='reading' ? '▶' : '✓');
+  const cls  = b.status==='unread' ? '' : 'go';
+  const bits=[];
+  if(b.status==='read' && b.date_read) bits.push(b.date_read);
+  if(b.author) bits.push(esc(b.author).slice(0,28));
+  if(b.status!=='read' && b.bought && !C.hideBought) bits.push('買 '+b.bought);
+  if(b.note && !C.hideNote) bits.push(esc(b.note).slice(0,40));
+  if(b.gone) bits.push('⚠️リストから消えた');
+  const meta = bits.length ? `<div class="meta">${bits.join(' ・ ')}</div>` : '';
+  const rt = (C.rate && b.status==='read')
+    ? `<div class="rt ${b.rating||'none'}" data-act="rate">${b.rating||'−'}</div>` : '';
+  const fv = b.status!=='read'
+    ? `<div class="fv ${b.fav?'on':''}" data-act="fav">${b.fav?'★':'☆'}</div>` : '';
+  const lead = reorder ? `<div class="hd">≡</div>` : `<div class="ck ${cls}" data-act="go">${mark}</div>`;
+  return `<div class="row" data-id="${b.id}" data-fav="${b.fav?1:0}">
+    ${lead}
+    <div class="txt" data-act="edit">${esc(b.title)}${meta}</div>
+    ${C.hideKind ? '' : `<div class="kd" data-act="kind">${C.icons[kindVal(b)]}</div>`}
+    ${fv}${rt}
+  </div>`;
+}
+
+// タップ=各アクション / タイトル長押し=削除
+let pressTimer=null, longFired=false;
+function bindRows(){
+  if(reorder){ bindDrag(); return; }   // 並べ替え中は編集・削除を止める (誤操作防止)
+  document.querySelectorAll('.row').forEach(row=>{
+    const id=row.dataset.id;
+    row.querySelector('[data-act="go"]').onclick=e=>{ e.stopPropagation(); advance(id); };
+    const kd=row.querySelector('[data-act="kind"]');
+    if(kd) kd.onclick=e=>{ e.stopPropagation(); cycleKind(id); };
+    const fv=row.querySelector('[data-act="fav"]');
+    if(fv) fv.onclick=e=>{ e.stopPropagation(); toggleFav(id); };
+    const r=row.querySelector('[data-act="rate"]');
+    if(r) r.onclick=e=>{ e.stopPropagation(); cycleRating(id); };
+    const txt=row.querySelector('[data-act="edit"]');
+    txt.onclick=()=>{ if(longFired){ longFired=false; return; } editItem(id); };
+    // 長押し削除は 1000ms (本人指示 2026-11-29)。削除だけが取り返しのつかない操作なので誤爆しにくくする
+    const start=()=>{ longFired=false; pressTimer=setTimeout(()=>{ longFired=true; deleteItem(id); },1000); };
+    const cancel=()=>{ if(pressTimer){ clearTimeout(pressTimer); pressTimer=null; } };
+    txt.addEventListener('touchstart',start,{passive:true});
+    txt.addEventListener('touchend',cancel); txt.addEventListener('touchmove',cancel);
+    txt.addEventListener('mousedown',start); txt.addEventListener('mouseup',cancel); txt.addEventListener('mouseleave',cancel);
+  });
+}
+
+// ≡ をつかんで上下に動かす。指の下の行と入れ替えながら DOM を直接並べ替え、離したら保存する。
+// ★の付いた行とそうでない行はまたげない (★は常に先頭に戻るため)
+function bindDrag(){
+  document.querySelectorAll('#list .hd').forEach(h=>{
+    h.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      const row=h.closest('.row'), list=row.parentNode, fav=row.dataset.fav;
+      // 🚨 pointer capture は使わない。行を insertBefore で動かすと捕捉が外れ、
+      //    指を離したことに気づけなくなる (2026-12-03 テストで発覚)。window で受ける
+      row.classList.add('drag');
+      const move=ev=>{
+        if(ev.clientY<90) window.scrollBy(0,-14);
+        else if(ev.clientY>window.innerHeight-150) window.scrollBy(0,14);
+        row.style.pointerEvents='none';
+        const t=document.elementFromPoint(ev.clientX,ev.clientY);
+        row.style.pointerEvents='';
+        const tr=t && t.closest && t.closest('#list .row');
+        if(!tr || tr===row || tr.dataset.fav!==fav) return;
+        const r=tr.getBoundingClientRect();
+        list.insertBefore(row, ev.clientY < r.top+r.height/2 ? tr : tr.nextSibling);
+      };
+      const up=()=>{
+        window.removeEventListener('pointermove',move);
+        window.removeEventListener('pointerup',up);
+        window.removeEventListener('pointercancel',up);
+        row.classList.remove('drag');
+        commitOrder();
+      };
+      window.addEventListener('pointermove',move);
+      window.addEventListener('pointerup',up);
+      window.addEventListener('pointercancel',up);
+    });
+  });
+}
+
+const inp=document.getElementById('addInput');
+inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ addItem(inp.value); inp.value=''; } });
+inp.addEventListener('blur',()=>{ if(inp.value.trim()){ addItem(inp.value); inp.value=''; } });
+
+render();
+fetchAll();
+</script>
+</body>
+</html>
